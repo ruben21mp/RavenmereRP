@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ravenmere · Cargando</title>
+<!-- Pantalla de carga de Garry's Mod (sv_loadingurl). El juego llama a las
+     funciones GameDetails, SetFilesTotal, SetFilesNeeded, DownloadingFile y
+     SetStatusChanged mientras te conectas. Ábrela con ?demo para verla en el navegador. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#05060a;color:#f1ead8;font-family:Georgia,"Times New Roman",serif}
+.bg{position:fixed;inset:-4%;background:url("ravenmere-castle.jpg") center/cover;animation:drift 38s ease-in-out infinite alternate;filter:saturate(.85)}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+.shade{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,6,10,.35),rgba(5,6,10,.92) 75%)}
+.sparks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.spark{position:absolute;bottom:-10px;border-radius:50%;background:#ffe3a1;box-shadow:0 0 8px 2px rgba(255,214,130,.55);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}80%{opacity:.6}100%{transform:translate(var(--dx),-105vh);opacity:0}}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.crest{width:270px;height:190px;object-fit:contain;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 18px rgba(212,178,106,.3))}50%{transform:scale(1.05);filter:drop-shadow(0 0 34px rgba(212,178,106,.65))}}
+.title{font-size:54px;letter-spacing:14px;padding-left:14px;color:#f1dfb2;text-shadow:0 4px 24px #000}
+.sub{font:13px Arial,sans-serif;letter-spacing:5px;text-transform:uppercase;color:#cdb577;margin-top:-12px}
+.barwrap{width:min(600px,72vw);margin-top:18px}
+.bar{position:relative;height:14px;border:1px solid #8c703e;border-radius:10px;background:rgba(10,9,14,.85);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;background:linear-gradient(90deg,#7a5a26,#d4b26a 70%,#fff0c4);box-shadow:0 0 14px rgba(240,205,130,.7)}
+.fill:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:shine 1.6s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.row{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font:12px Arial,sans-serif;color:#c9c1ad;letter-spacing:1px}
+.pct{color:#d4b26a}
+.file{margin-top:6px;font:11px Arial,sans-serif;color:#8f887a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
+.info{position:fixed;top:26px;left:0;right:0;text-align:center;font:12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#a89a76}
+.tip{position:fixed;bottom:42px;left:0;right:0;text-align:center;font-style:italic;font-size:15px;color:#bdb4a0;transition:opacity .6s}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="shade"></div><div class="sparks" id="sparks"></div>
+<div class="info" id="info">RavenmereRP · Mundo Mágico</div>
+<div class="wrap">
+  <img class="crest" src="Escudo%20m%C3%A1gico%20de%20RavenmereOficial.png" alt="">
+  <div class="title">RAVENMERE</div>
+  <div class="sub">Escuela de Magia y Hechicería</div>
+  <div class="barwrap">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="row"><span id="status">Conectando con el castillo…</span><span class="pct" id="pct">0%</span></div>
+    <div class="file" id="file"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+  var box=document.getElementById("sparks");
+  for(var i=0;i<34;i++){var s=document.createElement("i");s.className="spark";s.style.left=(Math.random()*100)+"%";s.style.setProperty("--dx",(Math.random()*160-80)+"px");s.style.animationDuration=(9+Math.random()*12)+"s";s.style.animationDelay=(-Math.random()*20)+"s";var z=2+Math.random()*3;s.style.width=z+"px";s.style.height=z+"px";box.appendChild(s);}
+})();
+
+var tips=["La primera vez tarda más: se descargan el mapa y los modelos del colegio.","Pulsa F7 dentro del juego para abrir la guía del alumno.","Todos los alumnos empiezan en primer año.","El Sombrero Seleccionador decidirá tu casa.","Usa /me y /do para dar vida a tu personaje."];
+var tipIndex=0;
+function nextTip(){var el=document.getElementById("tip");el.style.opacity=0;setTimeout(function(){el.textContent=tips[tipIndex++%tips.length];el.style.opacity=1;},500);}
+nextTip();setInterval(nextTip,6000);
+
+// Fases de la conexión: cada estado de Garry's Mod hace avanzar un mínimo de la barra.
+var phases=[
+  [/retrieving server info|sending client info/i,.05,"Llamando a las puertas del castillo…"],
+  [/workshop|downloading|mounting/i,.1,"Recogiendo los libros de la biblioteca…"],
+  [/client info sent|parsing game info|requesting/i,.82,"Preparando el Gran Comedor…"],
+  [/lua|starting/i,.9,"Encendiendo las antorchas…"],
+  [/sending client info|precach|loading|spawn/i,.94,"Abriendo las puertas…"]
+];
+var total=0,needed=0,floor=0,shown=0,lastStatus="";
+function filesShare(){return total>0?(total-needed)/total:0;}
+function target(){return Math.max(floor,.1+.7*filesShare());}
+function tick(){
+  var t=Math.min(target(),.98);
+  shown+=(t-shown)*.06;
+  if(shown<t)shown+=.0004;
+  document.getElementById("fill").style.width=(shown*100).toFixed(2)+"%";
+  document.getElementById("pct").textContent=Math.floor(shown*100)+"%";
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function GameDetails(servername,serverurl,mapname,maxplayers,steamid,gamemode){
+  var parts=[];if(servername)parts.push(servername);if(mapname)parts.push(mapname);
+  if(parts.length)document.getElementById("info").textContent=parts.join(" · ");
+}
+function SetFilesTotal(t){total=Math.max(0,Number(t)||0);}
+function SetFilesNeeded(n){needed=Math.max(0,Number(n)||0);}
+function DownloadingFile(name){
+  name=String(name||"").replace(/^.*[\\\/]/,"");
+  document.getElementById("file").textContent=name?"Descargando "+name:"";
+  document.getElementById("status").textContent="Recogiendo los libros de la biblioteca…";
+}
+function SetStatusChanged(status){
+  status=String(status||"");if(status===lastStatus)return;lastStatus=status;
+  for(var i=0;i<phases.length;i++){if(phases[i][0].test(status)){floor=Math.max(floor,phases[i][1]);document.getElementById("status").textContent=phases[i][2];return;}}
+}
+window.GameDetails=GameDetails;window.SetFilesTotal=SetFilesTotal;window.SetFilesNeeded=SetFilesNeeded;window.DownloadingFile=DownloadingFile;window.SetStatusChanged=SetStatusChanged;
+
+// Vista previa en el navegador: carga.html?demo
+if(/[?&]demo/.test(location.search)){
+  GameDetails("RavenmereRP | Mundo Magico","","rp_hogwarts_2022",32,"","darkrp");
+  SetStatusChanged("Retrieving server info...");SetFilesTotal(40);SetFilesNeeded(40);
+  var left=40,demo=setInterval(function(){left--;SetFilesNeeded(left);DownloadingFile("materials/ravenmere/archivo_"+left+".vtf");
+    if(left<=0){clearInterval(demo);DownloadingFile("");SetStatusChanged("Client info sent!");setTimeout(function(){SetStatusChanged("Starting Lua...");},1500);}},250);
+}
+</script>
+</body>
+</html>
