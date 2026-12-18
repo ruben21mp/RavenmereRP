@@ -1751,7 +1751,14 @@
             const optionsDiv = document.getElementById('quiz-options');
             optionsDiv.innerHTML = '';
 
-            questions[currentQuestion].options.forEach(opt => {
+            // Las respuestas salen en orden aleatorio para que no se pueda adivinar la casa por la posición.
+            const shuffledOptions = [...questions[currentQuestion].options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+
+            shuffledOptions.forEach(opt => {
                 const btn = document.createElement('div');
                 btn.className = 'quiz-option-pensieve';
                 btn.innerText = opt.text;
