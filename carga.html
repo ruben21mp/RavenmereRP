@@ -80,7 +80,7 @@ function tick(){
 requestAnimationFrame(tick);
 
 function GameDetails(servername,serverurl,mapname,maxplayers,steamid,gamemode){
-  var parts=[];if(servername)parts.push(servername);if(mapname)parts.push(mapname);
+  var parts=[];if(servername)parts.push(servername);
   if(parts.length)document.getElementById("info").textContent=parts.join(" · ");
 }
 function SetFilesTotal(t){total=Math.max(0,Number(t)||0);}
