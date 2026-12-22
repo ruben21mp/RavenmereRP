@@ -448,7 +448,7 @@
         }
 
         .parchment-field-full {
-            grid-column: span 2;
+            grid-column: 1 / -1;
         }
 
         .parchment-group {
@@ -511,6 +511,17 @@
             transform: translateY(-3px);
             box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
         }
+
+        .parchment-group { min-width: 0; }
+        .parchment-input, .parchment-select, .parchment-textarea { width: 100%; }
+        .parchment-note { text-align: center; font-size: 0.95rem; color: #4a2c14; }
+        .ficha-entrega { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px dashed rgba(92, 15, 15, 0.3); text-align: left; }
+        .ficha-entrega h4 { font-family: 'Cinzel', serif; color: #5c0f0f; font-size: 1.2rem; text-align: center; margin-bottom: 1rem; outline: none; }
+        .ficha-entrega ol { margin: 1rem 0 1.2rem 1.5rem; line-height: 1.7; }
+        .ficha-entrega label { font-weight: 700; color: #4a0c0c; }
+        #ficha-copia-estado { text-align: center; font-weight: 700; }
+        .ficha-texto { width: 100%; margin-top: 0.5rem; padding: 0.9rem; border: 2px solid #8c6738; border-radius: 4px; background: rgba(255, 248, 230, 0.8); color: #2b180d; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; resize: vertical; }
+        .ficha-discord { text-align: center; text-decoration: none; }
 
         /* Secciones Generales */
         .minigames-section {
@@ -1275,12 +1286,7 @@
                 <div class="parchment-grid">
                     <div class="parchment-group">
                         <label for="char-name">Nombre y Apellido Mágico:</label>
-                        <input type="text" id="char-name" class="parchment-input" placeholder="Ej: Alistair Blackwood" required>
-                    </div>
-
-                    <div class="parchment-group">
-                        <label for="char-discord">Usuario de Discord:</label>
-                        <input type="text" id="char-discord" class="parchment-input" placeholder="Ej: rubencico#0000" required>
+                        <input type="text" id="char-name" class="parchment-input" maxlength="60" placeholder="Ej: Alistair Blackwood" required>
                     </div>
 
                     <div class="parchment-group">
@@ -1288,7 +1294,7 @@
                         <input type="number" id="char-age" class="parchment-input" min="11" max="90" placeholder="Ej: 17" required>
                     </div>
 
-                    <div class="parchment-group">
+                    <div class="parchment-group parchment-field-full">
                         <label for="char-house-pref">Casa Asignada / Pretendida:</label>
                         <select id="char-house-pref" class="parchment-select">
                             <option value="Valerius">Valerius (Valor y Osadía)</option>
@@ -1300,19 +1306,32 @@
                     </div>
 
                     <div class="parchment-group parchment-field-full">
-                        <label for="char-appearance">Apariencia Física & Rasgos:</label>
-                        <textarea id="char-appearance" class="parchment-textarea" rows="2" placeholder="Describe los rasgos visibles, vestimenta o cicatrices..." required></textarea>
+                        <label for="char-appearance">Apariencia Física & Rasgos (máx. 400 caracteres):</label>
+                        <textarea id="char-appearance" class="parchment-textarea" rows="2" maxlength="400" placeholder="Describe los rasgos visibles, vestimenta o cicatrices..." required></textarea>
                     </div>
 
                     <div class="parchment-group parchment-field-full">
-                        <label for="char-history">Historia y Trasfondo (Lore):</label>
-                        <textarea id="char-history" class="parchment-textarea" rows="4" placeholder="Relata el origen de su poder, sus motivaciones y su llegada a Ravenmere..." required></textarea>
+                        <label for="char-history">Historia y Trasfondo (Lore, máx. 1200 caracteres):</label>
+                        <textarea id="char-history" class="parchment-textarea" rows="4" maxlength="1200" placeholder="Relata el origen de su poder, sus motivaciones y su llegada a Ravenmere..." required></textarea>
                     </div>
                 </div>
 
-                <button type="submit" class="parchment-btn" id="btn-submit-ficha">SELLAR Y ENVIAR EXPEDIENTE AL CONSEJO 🦉</button>
-                <p id="ficha-success-msg" style="color: #4a0c0c; font-family: 'Cinzel', serif; text-align: center; margin-top: 1.2rem; font-weight: bold; display: none;">✨ ¡El pergamino ha sido enviado con éxito a la sala-de-equipo!</p>
+                <p class="parchment-note">Esta página no envía ni guarda tus datos. Prepara tu expediente para que lo entregues tú en Discord.</p>
+                <button type="submit" class="parchment-btn" id="btn-submit-ficha">SELLAR Y COPIAR EXPEDIENTE 📜</button>
             </form>
+
+            <div id="ficha-entrega" class="ficha-entrega" hidden>
+                <h4 id="ficha-entrega-titulo" tabindex="-1">TU EXPEDIENTE ESTÁ LISTO, PERO AÚN NO SE HA ENTREGADO</h4>
+                <p id="ficha-copia-estado" role="status"></p>
+                <ol>
+                    <li>Entra en el Discord de Ravenmere y pulsa el botón «Solicitar whitelist» para abrir tu solicitud. Si ya tienes una abierta, usa esa.</li>
+                    <li>Pega el expediente en el canal privado que se abre y envíalo.</li>
+                </ol>
+                <label for="ficha-texto">Texto de tu expediente:</label>
+                <textarea id="ficha-texto" class="ficha-texto" rows="10" readonly></textarea>
+                <button type="button" class="parchment-btn" onclick="copyCharacterSheet()">COPIAR DE NUEVO 📋</button>
+                <a href="https://discord.gg/VhGcjkSD4u" target="_blank" rel="noopener" class="parchment-btn ficha-discord">ABRIR DISCORD 🦉</a>
+            </div>
         </div>
     </section>
 
@@ -1569,64 +1588,36 @@
             setTimeout(() => { spark.remove(); }, 500);
         }
 
+        // Esta web es pública: aquí no puede ir ninguna clave ni webhook.
+        // El jugador copia su expediente y lo entrega él mismo en su solicitud de Discord.
+        // Los límites de los campos mantienen el texto por debajo de los 2000 caracteres de un mensaje de Discord.
         function submitCharacterSheet(event) {
             event.preventDefault();
+            const value = id => document.getElementById(id).value.trim();
 
-            const name = document.getElementById('char-name').value.trim();
-            const discord = document.getElementById('char-discord').value.trim();
-            const age = document.getElementById('char-age').value.trim();
-            const house = document.getElementById('char-house-pref').value;
-            const appearance = document.getElementById('char-appearance').value.trim();
-            const history = document.getElementById('char-history').value.trim();
-            const submitBtn = document.getElementById('btn-submit-ficha');
+            document.getElementById('ficha-texto').value =
+                `📜 **EXPEDIENTE DE MATRÍCULA: ${value('char-name')}**\n` +
+                `⏳ **Edad del personaje:** ${value('char-age')}\n` +
+                `🏰 **Casa asignada o pretendida:** ${value('char-house-pref')}\n\n` +
+                `👁️ **Apariencia**\n${value('char-appearance')}\n\n` +
+                `📜 **Historia y trasfondo**\n${value('char-history')}`;
 
-            const webhookUrl = "https://discord.com/api/webhooks/1563718916134543440/a7hXEwqK6QjhKtMo1_0DCz_Lmhrs13izCgXm0-dxaXbtNHLgyx859czxXTyejSpdgR5M"; 
-
-            const payload = {
-                content: "🦉 **¡NUEVA FICHA DE PERSONAJE RECIBIDA PARA REVISIÓN!**",
-                embeds: [{
-                    title: `Expediente de Matrícula: ${name}`,
-                    color: 13945911,
-                    fields: [
-                        { name: "👤 Discord del Usuario", value: discord, inline: true },
-                        { name: "⏳ Edad del Personaje", value: age, inline: true },
-                        { name: "🏰 Casa Asignada/Pretendida", value: house, inline: true },
-                        { name: "👁️ Apariencia", value: appearance },
-                        { name: "📜 Historia y Trasfondo", value: history }
-                    ],
-                    footer: { text: "Canal de Destino: sala-de-equipo • Ravenmere RP" },
-                    timestamp: new Date().toISOString()
-                }]
-            };
-
-            fetch(webhookUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(response => {
-                if (response.ok) {
-                    showSuccessState();
-                } else {
-                    alert("Hubo un error al enviar la ficha. Comprueba la conexión.");
-                }
-            }).catch(err => {
-                console.error(err);
-                alert("Error de red al conectar con el servidor de Discord.");
-            });
+            document.getElementById('ficha-entrega').hidden = false;
+            document.getElementById('ficha-entrega-titulo').focus();
+            copyCharacterSheet();
         }
 
-        function showSuccessState() {
-            const successMsg = document.getElementById('ficha-success-msg');
-            const submitBtn = document.getElementById('btn-submit-ficha');
-            successMsg.style.display = 'block';
-            submitBtn.innerText = "¡EXPEDIENTE SELLADO Y ENVIADO! ✅";
-            submitBtn.style.background = "linear-gradient(135deg, #1e7e34, #155724)";
-            document.getElementById('character-submission-form').reset();
-            
-            setTimeout(() => {
-                submitBtn.innerText = "SELLAR Y ENVIAR EXPEDIENTE AL CONSEJO 🦉";
-                submitBtn.style.background = "linear-gradient(135deg, #7a1c1c, #4a0c0c)";
-            }, 5000);
+        async function copyCharacterSheet() {
+            const sheet = document.getElementById('ficha-texto');
+            const status = document.getElementById('ficha-copia-estado');
+            try {
+                await navigator.clipboard.writeText(sheet.value);
+                status.innerText = "Expediente copiado. Ahora entrégalo en Discord:";
+            } catch (err) {
+                sheet.focus();
+                sheet.select();
+                status.innerText = "No se ha podido copiar solo. Copia a mano el texto seleccionado y entrégalo en Discord:";
+            }
         }
 
         const questions = [
